@@ -523,6 +523,22 @@ class InstructionsTest(parameterized.TestCase):
         with self.subTest('test with TEST_INDENT_STAIRS_FALSE'):
             self.assertFalse(instruction.check_following(self.TEST_INDENT_STAIRS_FALSE))
 
+    @parameterized.named_parameters(
+        ('trailing_blank_lines', 'a\n b\n  c\n\n'),
+        ('two_blank_lines_between_steps', 'a\n\n\n b\n  c'),
+        ('whitespace_only_lines', 'a\n   \n\t\n b\n  c'),
+        ('three_trailing_blank_lines', 'a\n b\n  c\n\n\n'),
+    )
+    def test_indent_stairs_consecutive_blank_lines(self, value):
+        instruction = instructions.IndentStairsChecker('format:line_indent')
+        instruction.build_description()
+        self.assertTrue(instruction.check_following(value))
+
+    def test_indent_stairs_blank_lines_do_not_hide_a_step_down(self):
+        instruction = instructions.IndentStairsChecker('format:line_indent')
+        instruction.build_description()
+        self.assertFalse(instruction.check_following('  a\n\n\n b\n\n\n   c'))
+
     TEST_QUOTE_EXPLANATION = """A phrase out of quotes. "A phrase in quotes."\n\nAnother phrase out of quotes with an extra '"'."""
     TEST_QUOTE_EXPLANATION_FALSE = """ "Just a quoted phrase with no explanation." """
     def test_quote_unquote(self):
