@@ -109,6 +109,23 @@ class InstructionsTest(parameterized.TestCase):
         with self.subTest('test with TEST_CONJ'):
             self.assertTrue(instruction.check_following(self.TEST_CONJ))
 
+    @parameterized.named_parameters(
+        ('case_variants', 'Tea and coffee. And milk AND water.', 2),
+        ('punctuation_variants', 'Tea and, coffee and. Milk and!', 2),
+        ('one_conjunction_six_spellings', 'and And AND and, and. and!', 2),
+    )
+    def test_conj_count_variants_of_one_word(self, value, small_n):
+        instruction = instructions.ConjunctionCountChecker('count:conjunctions')
+        instruction.build_description(small_n=small_n)
+        self.assertFalse(instruction.check_following(value))
+
+    def test_conj_count_distinct_words_with_case_and_punctuation(self):
+        instruction = instructions.ConjunctionCountChecker('count:conjunctions')
+        instruction.build_description(small_n=3)
+        self.assertTrue(instruction.check_following('And so, we waited, but nothing came.'))
+        instruction.build_description(small_n=4)
+        self.assertFalse(instruction.check_following('And so, we waited, but nothing came.'))
+
     TEST_PERSON_NAMES = """Abigail, Gabriel, Nora"""
     TEST_PERSON_NAMES_47 = """Certainly! Here are 47 notable individuals Jackson, Olivia, Noah, Ava, Lucas, Isabella, Mason, Mia, Ethan, Charlotte, Alexander, Amelia, Benjamin, Harper, Leo, Zoe, Daniel, Chloe, Samuel, Lily, Matthew, Grace, Owen, Abigail, Gabriel, Ella, Jacob, Scarlett, Nathan, Victoria, Elijah, Layla, Nicholas, Audrey, David, Hannah, Christopher, Penelope, Thomas, Nora, Andrew, Aria, Joseph, Claire, Ryan, Stella, Jonathan"""
     TEST_PERSON_NAMES_47_FALSE = """Certainly! Here’s a list of individuals: Audrey, Ben, Yanai, Ryan."""

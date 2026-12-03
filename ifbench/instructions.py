@@ -320,10 +320,10 @@ class ConjunctionCountChecker(Instruction):
 		# Split the text into words
 		words = value.split()
 		# Count the number of coordinating conjunctions
-		conjunctions = [word for word in words if
-						word.strip(''.join(string.punctuation) + ' ').lower() in ['and', 'but', 'for', 'nor', 'or',
-																				  'so', 'yet']]
-		unique_conjunctions = set(conjunctions)
+		# Normalize case and punctuation before deduplicating, so "and", "And" and
+		# "and," count as one conjunction, not three.
+		normalized_words = {word.strip(''.join(string.punctuation) + ' ').lower() for word in words}
+		unique_conjunctions = normalized_words & {'and', 'but', 'for', 'nor', 'or', 'so', 'yet'}
 		return len(unique_conjunctions) >= self._num_conjunctions
 
 
