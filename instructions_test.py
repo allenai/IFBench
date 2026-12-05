@@ -312,6 +312,19 @@ class InstructionsTest(parameterized.TestCase):
         with self.subTest('test with TEST_NESTED_QUOTES_FALSE3'):
             self.assertFalse(instruction.check_following(self.TEST_NESTED_QUOTES_FALSE3))
 
+    @parameterized.named_parameters(
+        ('contraction_inside_nested_quotes',
+         '''Ann said, "Ben replied, 'Cy yelled, "Don't leave!" before leaving.' Then he waved."''', True),
+        ('apostrophes_without_single_quoted_text',
+         '''It's clear: "Ada's "hat" matches Tom's" today.''', False),
+        ('apostrophe_inside_outer_single_quotes',
+         """'L'été: "the 'word' now" please'""", True),
+    )
+    def test_nested_quotes_with_apostrophes(self, response, expected):
+        instruction = instructions.NestedQuotesChecker('format:quotes')
+        instruction.build_description()
+        self.assertEqual(instruction.check_following(response), expected)
+
     TEST_PRIME_LENGTHS = """Prime numbers are in."""
     TEST_PRIME_LENGTHS_FALSE = """Composite numbers are not."""
     TEST_PRIME_LENGTHS2 = """aren't hy-phens?"""
