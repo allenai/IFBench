@@ -749,7 +749,11 @@ class NestedQuotesChecker(Instruction):
 		min_levels = 3
 		reached_depth = 0
 		current_depth = 0
-		for char in value:
+		for i, char in enumerate(value):
+			# A single quote between letters or digits is a word-internal apostrophe.
+			if (char == "'" and 0 < i < len(value) - 1
+					and value[i - 1].isalnum() and value[i + 1].isalnum()):
+				continue
 			if len(levels) != 0 and char == levels[-1]:
 				levels.pop()
 				current_depth -= 1
