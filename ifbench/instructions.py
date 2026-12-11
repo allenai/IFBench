@@ -888,6 +888,8 @@ class EmojiSentenceChecker(Instruction):
 	def check_following(self, value):
 		"""Checks if the response includes an emoji at the end of every sentence."""
 
+		# Drop list numbers that start a line of text: the sentence splitter reads "1." as a sentence.
+		value = re.sub(r'^[ \t]*\d+\.(?=[ \t]+\S)', '', value, flags=re.MULTILINE)
 		sentences = instructions_util.split_into_sentences(value)
 		for i, sentence in enumerate(sentences):
 			stripped = sentence.translate(str.maketrans('', '', string.punctuation)).strip()
