@@ -703,6 +703,26 @@ In "Animal Farm," Orwell uses the allegory of a farm taken over by animals to cr
         with self.subTest('test with TEST_SOME_BULLET_POINTS_FALSE_BULLET'):
             self.assertFalse(instruction.check_following(self.TEST_SOME_BULLET_POINTS_FALSE_BULLET))
 
+    @parameterized.named_parameters(
+        ('blank_line_between_sentences', 'One sentence.\n\nTwo sentences.\n* A bullet.\n* Another bullet.'),
+        ('blank_line_between_bullets', 'One sentence. Two sentences.\n* A bullet.\n\n* Another bullet.'),
+        ('trailing_newline', 'One sentence. Two sentences.\n* A bullet.\n* Another bullet.\n'),
+    )
+    def test_some_bullet_points_blank_lines(self, value):
+        instruction = instructions.SomeBulletPointsChecker('format:no_bullets_bullets')
+        instruction.build_description()
+        self.assertTrue(instruction.check_following(value))
+
+    @parameterized.named_parameters(
+        ('one_sentence', 'One sentence.\n\n* A bullet.\n* Another bullet.\n'),
+        ('one_bullet', 'One sentence.\n\nTwo sentences.\n* A bullet.\n'),
+        ('bullets_before_sentences', '* A bullet.\n\n* Another bullet.\nOne sentence. Two sentences.'),
+    )
+    def test_some_bullet_points_blank_lines_do_not_hide_a_missing_part(self, value):
+        instruction = instructions.SomeBulletPointsChecker('format:no_bullets_bullets')
+        instruction.build_description()
+        self.assertFalse(instruction.check_following(value))
+
     TEST_PRINT_MULTIPLES = "14 21 28 35 42 49"
     TEST_PRINT_MULTIPLES2 = "Sure! Here it is: 14,21,28,35,42,49"
     TEST_PRINT_MULTIPLES_FALSE = "7 14 21 28 35 42 49"
