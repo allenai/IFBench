@@ -920,6 +920,33 @@ B) Klee
 C) Itten
 D) Albers
 E) Moholy-Nagy"""
+    TEST_MULTIPLE_CHOICE_INDENTED_LABEL = """Question 1: Who painted Guernica?
+A) Picasso
+B) Dali
+C) Miro
+D) Gris
+E) Braque
+
+  Question 2: Who sculpted The Kiss?
+A) Rodin
+B) Brancusi
+C) Claudel
+D) Maillol
+E) Bourdelle
+
+Question 3: Who painted The Scream?
+A) Munch
+B) Ensor
+C) Klimt
+D) Schiele
+E) Kokoschka
+
+Question 4: Who painted Water Lilies?
+A) Monet
+B) Renoir
+C) Degas
+D) Pissarro
+E) Sisley"""
     def test_multiple_choice_unnumbered_labels(self):
         instruction = instructions.MultipleChoiceQuestionsChecker('custom:mcq_count_length')
         instruction.build_description()
@@ -933,6 +960,8 @@ E) Moholy-Nagy"""
             self.assertFalse(instruction.check_following(self.TEST_MULTIPLE_CHOICE_UNNUMBERED.rsplit('\n\n', 1)[0]))
         with self.subTest('four options in the last question'):
             self.assertFalse(instruction.check_following(self.TEST_MULTIPLE_CHOICE_UNNUMBERED.rsplit('\n', 1)[0]))
+        with self.subTest('indented numbered label'):
+            self.assertTrue(instruction.check_following(self.TEST_MULTIPLE_CHOICE_INDENTED_LABEL))
         with self.subTest('repeated label after a numbered label is question text'):
             self.assertTrue(instruction.check_following(
                 self.TEST_MULTIPLE_CHOICE_CHATGPT.replace('Question 2 (Medium - Two Sentences)\n', 'Question 2: Question: ')))

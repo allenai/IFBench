@@ -1559,8 +1559,9 @@ class MultipleChoiceQuestionsChecker(Instruction):
 		if new_value != value:
 			return False  # failed no explanation
 		value = new_value
-		# A label without a number counts only at a line start, where a question begins.
-		questions = re.split(r'\n*(?:Question \d+[\.|\):;]?\s*)|(?:^|\n)\s*Question[\.|\):;]?\s*', value)
+		# A label without a number counts only at a line start, where a question begins;
+		# a label with a number is left to the first pattern.
+		questions = re.split(r'\n*(?:Question \d+[\.|\):;]?\s*)|(?:^|\n)\s*Question(?!\s*\d)[\.|\):;]?\s*', value)
 		if questions[0] == '':
 			questions = questions[1:]
 		questions = [q.strip() for q in questions if q.strip()]
