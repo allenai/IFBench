@@ -1496,18 +1496,17 @@ class SomeBulletPointsChecker(Instruction):
 		"""Checks if the response includes at least two sentences
 		followed by at least two lines that start with *."""
 		lines = value.split('\n')
-		sentences = True
 		count_sentences = 0
 		count_bullets = 0
 		for line in lines:
+			if not line.strip():
+				continue
 			if line.strip().startswith('*'):
-				sentences = False
 				if count_sentences < 2:
 					return False
 				count_bullets += 1
-			elif sentences:
-				sentences = instructions_util.split_into_sentences(line.strip())
-				count_sentences += len(sentences)
+			elif count_bullets == 0:
+				count_sentences += len(instructions_util.split_into_sentences(line.strip()))
 			else:
 				return False
 		return count_bullets >= 2
