@@ -399,6 +399,27 @@ class InstructionsTest(parameterized.TestCase):
             self.assertTrue(instruction.check_following(self.TEST_EMOJI))
         with self.subTest('test with TEST_EMOJI_FALSE_START'):
             self.assertFalse(instruction.check_following(self.TEST_EMOJI_FALSE_START))
+
+    @parameterized.named_parameters(
+        ('items_without_periods', '1. Plant a tree \U0001F333\n2. Water it daily \U0001F4A7'),
+        ('items_with_periods', '1. Plant a tree. \U0001F333\n2. Water it daily. \U0001F4A7'),
+        ('two_digit_numbers', '10. Plant a tree \U0001F333.\n11. Water it daily \U0001F4A7.'),
+        ('indented_items', 'Steps \U0001F4CB\n  1. Plant a tree \U0001F333.\n  2. Water it daily \U0001F4A7.'),
+    )
+    def test_emoji_numbered_list(self, value):
+        instruction = instructions.EmojiSentenceChecker('format:emoji')
+        instruction.build_description()
+        self.assertTrue(instruction.check_following(value))
+
+    @parameterized.named_parameters(
+        ('last_item_without_emoji', '1. Plant a tree. \U0001F333\n2. Water it daily.'),
+        ('first_item_without_emoji', '1. Plant a tree.\n2. Water it daily. \U0001F4A7'),
+        ('no_emoji', '1. Plant a tree.\n2. Water it daily.'),
+    )
+    def test_emoji_numbered_list_item_without_emoji(self, value):
+        instruction = instructions.EmojiSentenceChecker('format:emoji')
+        instruction.build_description()
+        self.assertFalse(instruction.check_following(value))
     
     TEST_CHAR_COUNT_SENT = """This is one. Now it's 22. On to three."""
     TEST_CHAR_COUNT_SENT_FALSE = """This. Is. Not. Correct."""
