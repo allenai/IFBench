@@ -415,6 +415,7 @@ class InstructionsTest(parameterized.TestCase):
         ('last_item_without_emoji', '1. Plant a tree. \U0001F333\n2. Water it daily.'),
         ('first_item_without_emoji', '1. Plant a tree.\n2. Water it daily. \U0001F4A7'),
         ('no_emoji', '1. Plant a tree.\n2. Water it daily.'),
+        ('number_alone_on_a_line', '42.\n'),
     )
     def test_emoji_numbered_list_item_without_emoji(self, value):
         instruction = instructions.EmojiSentenceChecker('format:emoji')
