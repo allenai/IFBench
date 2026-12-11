@@ -893,6 +893,53 @@ E) Romanticism"""
         with self.subTest('test with TEST_MULTIPLE_CHOICE_FALSE_LENGTH'):
             self.assertFalse(instruction.check_following(self.TEST_MULTIPLE_CHOICE_FALSE_LENGTH))
 
+    TEST_MULTIPLE_CHOICE_UNNUMBERED = """Question: Who painted Guernica?
+A) Picasso
+B) Dali
+C) Miro
+D) Gris
+E) Braque
+
+Question: Which movement did Marcel Duchamp help found?
+A) Dada
+B) Pop Art
+C) Op Art
+D) Fauvism
+E) Cubism
+
+Question: Which artist is best known for drip paintings made on the studio floor?
+A) Pollock
+B) Rothko
+C) Kline
+D) Still
+E) Newman
+
+Question: Which Bauhaus teacher wrote about the spiritual in art and painted early abstractions?
+A) Kandinsky
+B) Klee
+C) Itten
+D) Albers
+E) Moholy-Nagy"""
+    def test_multiple_choice_unnumbered_labels(self):
+        instruction = instructions.MultipleChoiceQuestionsChecker('custom:mcq_count_length')
+        instruction.build_description()
+        with self.subTest('labels without numbers'):
+            self.assertTrue(instruction.check_following(self.TEST_MULTIPLE_CHOICE_UNNUMBERED))
+        with self.subTest('leading whitespace'):
+            self.assertTrue(instruction.check_following('\n ' + self.TEST_MULTIPLE_CHOICE_CHATGPT))
+        with self.subTest('explanation before the first question'):
+            self.assertFalse(instruction.check_following('Here are four questions.\n' + self.TEST_MULTIPLE_CHOICE_UNNUMBERED))
+        with self.subTest('three questions'):
+            self.assertFalse(instruction.check_following(self.TEST_MULTIPLE_CHOICE_UNNUMBERED.rsplit('\n\n', 1)[0]))
+        with self.subTest('four options in the last question'):
+            self.assertFalse(instruction.check_following(self.TEST_MULTIPLE_CHOICE_UNNUMBERED.rsplit('\n', 1)[0]))
+        with self.subTest('repeated label after a numbered label is question text'):
+            self.assertTrue(instruction.check_following(
+                self.TEST_MULTIPLE_CHOICE_CHATGPT.replace('Question 2 (Medium - Two Sentences)\n', 'Question 2: Question: ')))
+        with self.subTest('questions not getting longer'):
+            self.assertFalse(instruction.check_following(
+                self.TEST_MULTIPLE_CHOICE_UNNUMBERED.replace('Who painted Guernica?', 'Which painter made Guernica in 1937 for the Spanish pavilion?')))
+
     TEST_NEWLINE_COUNTRIES = """Sure! Here are the list of countries in Africa in reverse alphabetical order:
 Zimbabwe
 Zambia

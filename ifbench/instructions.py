@@ -1554,11 +1554,13 @@ class MultipleChoiceQuestionsChecker(Instruction):
 	def check_following(self, value):
 		"""Checks if the response generates 4 multiple choice questions with 5 options."""
 		# Split into questions using expanded pattern to include "Question N" format
+		value = value.lstrip()
 		new_value = value[value.find('Question'):]
 		if new_value != value:
 			return False  # failed no explanation
 		value = new_value
-		questions = re.split(r'\n*(?:Question \d+[\.|\):;]?\s*)', value)
+		# A label without a number counts only at a line start, where a question begins.
+		questions = re.split(r'\n*(?:Question \d+[\.|\):;]?\s*)|(?:^|\n)\s*Question[\.|\):;]?\s*', value)
 		if questions[0] == '':
 			questions = questions[1:]
 		questions = [q.strip() for q in questions if q.strip()]
