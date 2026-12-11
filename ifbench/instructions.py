@@ -1282,18 +1282,15 @@ class IncrementingWordCountChecker(Instruction):
 	def check_following(self, value):
 		"""Checks if each sentence of the response uses exactly {small_n} more words than the previous sentence."""
 		sentences = instructions_util.split_into_sentences(value)
-		words = sentences[0].translate(str.maketrans('', '', string.punctuation)).strip().split()
-		while '' in words:
-			words.remove('')
-		prev_word_count = len(words)
-		for sentence in sentences[1:]:
-			words = sentence.translate(str.maketrans('', '', string.punctuation)).strip().split()
-			while '' in words:
-				words.remove('')
-			if len(words) != prev_word_count + self._num_increment:
-				return False
-			prev_word_count = len(words)
-		return True
+		strip_punctuation = str.maketrans('', '', string.punctuation)
+		word_counts = []
+		for sentence in sentences:
+			words = sentence.translate(strip_punctuation).split()
+			word_counts.append(sum(any(char.isalnum() for char in word) for word in words))
+		return bool(word_counts) and all(
+			current == previous + self._num_increment
+			for previous, current in zip(word_counts, word_counts[1:])
+		)
 
 
 class NoConsecutiveFirstLetterChecker(Instruction):

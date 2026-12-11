@@ -518,6 +518,19 @@ class InstructionsTest(parameterized.TestCase):
         with self.subTest('test with TEST_WORDS_INCREMENT_THREE'):
             self.assertTrue(instruction.check_following(self.TEST_WORDS_INCREMENT_THREE))
 
+    @parameterized.named_parameters(
+        ('em_dash', 'Artists sketch. Crews paint — backgrounds. Editors assemble finished reels.', True),
+        ('en_dash', 'Artists sketch. Crews paint – backgrounds. Editors assemble finished reels.', True),
+        ('ellipsis', 'Artists sketch. Crews paint … backgrounds. Editors assemble finished reels.', True),
+        ('dash_padding', 'Artists sketch. Crews paint —. Editors assemble — —.', False),
+        ('too_short', 'Artists sketch. Crews paint. Editors assemble finished reels.', False),
+        ('contraction', "Artists sketch. Crews don't hesitate. Editors assemble finished reels.", True),
+    )
+    def test_word_increment_ignores_punctuation_only_tokens(self, response, expected):
+        instruction = instructions.IncrementingWordCountChecker('sentence:increment')
+        instruction.build_description(small_n=1)
+        self.assertEqual(instruction.check_following(response), expected)
+
     TEST_CONSECUTIVE_FIRST_LETTER = """This shouldn't succeed."""
     TEST_CONSECUTIVE_FIRST_LETTER2 = """This words, though. """
     def test_consecutive_letter(self):
