@@ -862,10 +862,8 @@ class NewLineWordsChecker(Instruction):
 	def check_following(self, value):
 		"""Checks if the response has each word on a new line."""
 		value = value.translate(str.maketrans('', '', string.punctuation))
-		lines = value.strip().split('\n')
-		while '' in lines:
-			lines.remove('')
-		return len(lines) == len(value.strip().split())
+		lines = [line.split() for line in value.split('\n') if line.strip()]
+		return bool(lines) and all(len(words) == 1 for words in lines)
 
 
 class EmojiSentenceChecker(Instruction):
