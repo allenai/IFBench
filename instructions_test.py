@@ -389,6 +389,17 @@ class InstructionsTest(parameterized.TestCase):
         with self.subTest('test with TEST_NEWLINE_TRUE'):
             self.assertFalse(instruction.check_following(self.TEST_NEWLINE_TRUE))
 
+    @parameterized.named_parameters(
+        ('space_only_line_cannot_mask_two_words', 'Willow\nSilver Moon\n   \nThorne', False),
+        ('tab_only_line_cannot_mask_two_words', 'Willow\nSilver\tMoon\n\t\nThorne', False),
+        ('one_word_per_nonblank_line', 'Willow\r\n \t\r\nSilver,\r\nThorne.', True),
+        ('no_words', ' \n\t\n', False),
+    )
+    def test_newline_counts_words_per_line(self, response, expected):
+        instruction = instructions.NewLineWordsChecker('format:newline')
+        instruction.build_description()
+        self.assertEqual(instruction.check_following(response), expected)
+
     TEST_EMOJI = """This ends with emoji 😀."""
     TEST_EMOJI_FALSE_START = """😀 This starts with emoji."""
     def test_emoji(self):
