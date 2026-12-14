@@ -197,6 +197,16 @@ class InstructionsTest(parameterized.TestCase):
         with self.subTest('test with TEST_ALPHABET_START_FALSE2'):
             self.assertFalse(instruction.check_following(self.TEST_ALPHABET_START_FALSE2))
 
+    @parameterized.named_parameters(
+        ('em_dash', 'Apples bring cheer \u2014 delightful eating.', True),
+        ('en_dash', 'Apples bring cheer \u2013 delightful eating.', True),
+        ('dash_in_place_of_a_word', 'Apples bring \u2014 delightful eating.', False),
+    )
+    def test_alphabet__skips_punctuation_only_tokens(self, value, expected):
+        instruction = instructions.AlphabetLoopChecker('words:alphabet')
+        instruction.build_description()
+        self.assertEqual(instruction.check_following(value), expected)
+
     TEST_THREE_VOWEL = """With I this is in."""
     TEST_THREE_VOWEL_FALSE = """the eel eek eked.\nyeah."""
     TEST_THREE_VOWEL_TRUE = """the eel eek eked out."""
@@ -226,6 +236,16 @@ class InstructionsTest(parameterized.TestCase):
             self.assertFalse(instruction.check_following(self.TEST_CONSONANT_CLUSTER_FALSE))
         with self.subTest('test with TEST_CONSONANT_CLUSTER_TRUE'):
             self.assertFalse(instruction.check_following(self.TEST_CONSONANT_CLUSTER_FALSE2))
+
+    @parameterized.named_parameters(
+        ('em_dash', 'Strong winds \u2014 storms crash.', True),
+        ('bullet_markers', '- Strong brands\n- thrive', True),
+        ('word_without_cluster', 'Strong winds \u2014 a storm.', False),
+    )
+    def test_consonant_cluster__skips_punctuation_only_tokens(self, value, expected):
+        instruction = instructions.ConsonantClusterChecker('words:consonants')
+        instruction.build_description()
+        self.assertEqual(instruction.check_following(value), expected)
 
     TEST_ALLITERATION = """No alliteration. Some semblance of alliteration. Alliterating across alphabet is interesting."""
     TEST_ALLITERATION_FALSE = """No alliteration. Some semblance of alliteration. Alliterating across alphabet is interesting. But not here."""
@@ -325,6 +345,16 @@ class InstructionsTest(parameterized.TestCase):
             self.assertFalse(instruction.check_following(self.TEST_PRIME_LENGTHS_FALSE))
         with self.subTest('test with TEST_PRIME_LENGTHS2'):
             self.assertTrue(instruction.check_following(self.TEST_PRIME_LENGTHS2))
+
+    @parameterized.named_parameters(
+        ('em_dash', 'Prime words \u2014 are in.', True),
+        ('ellipsis', 'Prime words \u2026 are in.', True),
+        ('composite_length', 'Composite words \u2014 are in.', False),
+    )
+    def test_prime_lengths__skips_punctuation_only_tokens(self, value, expected):
+        instruction = instructions.PrimeLengthsChecker('words:prime_lengths')
+        instruction.build_description()
+        self.assertEqual(instruction.check_following(value), expected)
     
     TEST_OPTIONS = """A"""
     TEST_OPTIONS_OR1 = "I know"
