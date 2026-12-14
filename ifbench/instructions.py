@@ -2253,6 +2253,7 @@ class TitleCaseChecker(Instruction):
 		"""
 		words = _word_tokens_without_punctuation(value)
 		for word in words:
+			word = word.lstrip("'")
 			if not word or not word[0].isalpha():
 				continue
 			if len(word) == 1:

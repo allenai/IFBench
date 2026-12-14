@@ -1313,6 +1313,8 @@ Zimbabwe"""
         ('cannot', 'We Cannot Stop Now', True),
         ('curly_apostrophes', 'Elias\u2019s Dog Won\u2019t Sleep', True),
         ('lowercase_contraction', "Please don't Stop", False),
+        ('leading_apostrophe', "'Tis Winter Again", True),
+        ('lowercase_leading_apostrophe', "And 'tis Winter Again", False),
     )
     def test_title_case__checks_a_contraction_as_one_word(self, value, expected):
         """Test that TitleCaseChecker does not check the pieces NLTK splits off a contraction on their own."""
