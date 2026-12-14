@@ -1308,6 +1308,20 @@ Zimbabwe"""
         instruction.build_description()
         self.assertTrue(instruction.check_following("Test 123 Numbers"))
 
+    @parameterized.named_parameters(
+        ('contraction', "Don't Stop Believing", True),
+        ('cannot', 'We Cannot Stop Now', True),
+        ('curly_apostrophes', 'Elias\u2019s Dog Won\u2019t Sleep', True),
+        ('lowercase_contraction', "Please don't Stop", False),
+        ('leading_apostrophe', "'Tis Winter Again", True),
+        ('lowercase_leading_apostrophe', "And 'tis Winter Again", False),
+    )
+    def test_title_case__checks_a_contraction_as_one_word(self, value, expected):
+        """Test that TitleCaseChecker does not check the pieces NLTK splits off a contraction on their own."""
+        instruction = instructions.TitleCaseChecker('format:title_case')
+        instruction.build_description()
+        self.assertEqual(instruction.check_following(value), expected)
+
     def test_ngram_overlap__returns_false_when_response_too_short_for_ngrams(self):
         """Test that NGramOverlapChecker returns False for responses too short to form trigrams."""
         instruction_id = 'ratio:overlap'
@@ -1333,6 +1347,18 @@ Zimbabwe"""
         self.assertTrue(instruction.check_following("TEST is here."), "expected True for uppercase keyword")
         self.assertTrue(instruction.check_following("test is here."), "expected True for lowercase keyword")
 
+    @parameterized.named_parameters(
+        ('contraction_before_keyword', "I don't like giggle much.", True),
+        ('possessive_before_keyword', "The building's old giggle echoed.", True),
+        ('curly_possessive_before_keyword', 'The building\u2019s old giggle echoed.', True),
+        ('cannot_is_one_word', 'We cannot giggle here.', False),
+    )
+    def test_keyword_specific_position__counts_a_contraction_as_one_word(self, value, expected):
+        """Test that KeywordSpecificPositionChecker counts a contraction or possessive as one word."""
+        instruction = instructions.KeywordSpecificPositionChecker('words:keywords_specific_position')
+        instruction.build_description(keyword='giggle', n=1, m=4)
+        self.assertEqual(instruction.check_following(value), expected)
+
     def test_words_position__case_insensitive_matching(self):
         """Test that WordsPositionChecker matches keywords regardless of case."""
         instruction_id = 'words:words_position'
@@ -1341,6 +1367,13 @@ Zimbabwe"""
         self.assertTrue(instruction.check_following("Start Hello middle Hello end"), "expected True for capitalized")
         self.assertTrue(instruction.check_following("Start HELLO middle HELLO end"), "expected True for uppercase")
         self.assertTrue(instruction.check_following("Start hello middle hello end"), "expected True for lowercase")
+
+    def test_words_position__counts_a_contraction_as_one_word(self):
+        """Test that WordsPositionChecker counts a contraction or possessive as one word."""
+        instruction = instructions.WordsPositionChecker('words:words_position')
+        instruction.build_description(keyword='vibrant')
+        self.assertTrue(instruction.check_following("It's vibrant and vibrant now."))
+        self.assertTrue(instruction.check_following("A vibrant glow fades, vibrant world's."))
 
     def test_stop_word_percentage__returns_false_when_response_empty(self):
         """Test that StopWordPercentageChecker returns False for empty responses without division by zero."""

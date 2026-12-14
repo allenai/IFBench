@@ -41,11 +41,25 @@ from ifbench import instructions_util
 
 
 def _word_tokens_without_punctuation(text):
-	"""Tokenize text while excluding standalone punctuation tokens."""
-	return [
+	"""Tokenize text into words, excluding standalone punctuation tokens.
+
+	NLTK splits a contraction or possessive into tokens that touch ("Do" + "n't", "building" + "'s") and
+	reads the apostrophe U+2019 as a quote; tokens with no space or punctuation between them are one word.
+	"""
+	text = text.replace('\u2019', "'")
+	tokens = [
 		token for token in instructions_util.nltk.word_tokenize(text)
 		if any(ch.isalnum() for ch in token)
 	]
+	words = []
+	end = None
+	for token, (start, stop) in zip(tokens, nltk.tokenize.util.align_tokens(tokens, text)):
+		if start == end:
+			words[-1] += token
+		else:
+			words.append(token)
+		end = stop
+	return words
 
 
 def _split_words(text):
@@ -2237,8 +2251,9 @@ class TitleCaseChecker(Instruction):
 		  True if the response is in title case;
 		  otherwise, False.
 		"""
-		words = instructions_util.nltk.word_tokenize(value)
+		words = _word_tokens_without_punctuation(value)
 		for word in words:
+			word = word.lstrip("'")
 			if not word or not word[0].isalpha():
 				continue
 			if len(word) == 1:
