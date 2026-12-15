@@ -254,8 +254,8 @@ class SentTypeRatioChecker(Instruction):
 		# Count the number of declarative and interrogative sentences
 		declarative_count = sum(1 for sentence in sentences if sentence.endswith('.'))
 		interrogative_count = sum(1 for sentence in sentences if sentence.endswith('?'))
-		# Check if the ratio is 2:1
-		return declarative_count == 2 * interrogative_count
+		# A 0:0 count does not establish a 2:1 ratio.
+		return interrogative_count > 0 and declarative_count == 2 * interrogative_count
 
 
 class SentBalanceChecker(Instruction):
@@ -282,8 +282,8 @@ class SentBalanceChecker(Instruction):
 		declarative_count = sum(1 for sentence in sentences if sentence.endswith('.'))
 		interrogative_count = sum(1 for sentence in sentences if sentence.endswith('?'))
 		exclamatory_count = sum(1 for sentence in sentences if sentence.endswith('!'))
-		# Check if the ratio of sentence types is balanced
-		return declarative_count == interrogative_count == exclamatory_count
+		# A balanced response must include all three sentence types.
+		return 0 < declarative_count == interrogative_count == exclamatory_count
 
 
 class ConjunctionCountChecker(Instruction):
