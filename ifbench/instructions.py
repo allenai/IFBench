@@ -1190,6 +1190,13 @@ class AlternateParitySyllablesChecker(Instruction):
 		return all(syllables[i] != syllables[i + 1] for i in range(len(syllables) - 1))
 
 
+def _boundary_words_match(first, last):
+	"""Allow a comma after the opening word without matching a prefix."""
+	if not last:
+		return False
+	return first == last or (last[-1].isalnum() and first == last + ',')
+
+
 class LastWordFirstNextChecker(Instruction):
 	"""The last word of each sentence must become the first word of the next sentence."""
 
@@ -1215,7 +1222,7 @@ class LastWordFirstNextChecker(Instruction):
 			first_words = sentences[i + 1].lstrip(''.join(string.punctuation) + ' ').split()
 			if not last_words or not first_words:
 				return False
-			if last_words[-1].lower() != first_words[0].lower():
+			if not _boundary_words_match(first_words[0].lower(), last_words[-1].lower()):
 				return False
 		return True
 
@@ -1246,7 +1253,7 @@ class ParagraphLastFirstWordMatchChecker(Instruction):
 			words = paragraph.strip(''.join(string.punctuation) + ' ').split()
 			if not words:
 				continue
-			if words[0] != words[-1]:
+			if not _boundary_words_match(words[0], words[-1]):
 				return False
 		return True
 

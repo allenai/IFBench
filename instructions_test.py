@@ -490,6 +490,14 @@ class InstructionsTest(parameterized.TestCase):
         with self.subTest('test with TEST_LAST_FIRST_FALSE'):
             self.assertFalse(instruction.check_following(self.TEST_LAST_FIRST_FALSE))
 
+    def test_last_first_opening_comma(self):
+        instruction = instructions.LastWordFirstNextChecker('words:last_first')
+        instruction.build_description()
+        self.assertTrue(instruction.check_following("Meet at noon. Noon, then, it is."))
+        self.assertFalse(instruction.check_following("It is a long walk. Walkers, take note."))
+        self.assertFalse(instruction.check_following("We chose red. Red,blue are shown."))
+        self.assertFalse(instruction.check_following("We voted yes. ,"))
+
     TEST_PARAGRAPH_FIRST_LAST = """This paragraph started with this.\n\nAnother paragraph starts with another."""
     TEST_PARAGRAPH_FIRST_LAST_FALSE = """This paragraph started with this. Another paragraph starts with another."""
     def test_paragraph_first_last(self):
@@ -500,6 +508,15 @@ class InstructionsTest(parameterized.TestCase):
             self.assertTrue(instruction.check_following(self.TEST_PARAGRAPH_FIRST_LAST))
         with self.subTest('test with TEST_PARAGRAPH_FIRST_LAST_FALSE'):
             self.assertFalse(instruction.check_following(self.TEST_PARAGRAPH_FIRST_LAST_FALSE))
+
+    def test_paragraph_first_last_opening_comma(self):
+        instruction = instructions.ParagraphLastFirstWordMatchChecker('words:paragraph_last_first')
+        instruction.build_description()
+        self.assertTrue(instruction.check_following("Home, at last, we are home.\nRain, more rain!"))
+        self.assertFalse(instruction.check_following("Home, at last, we are home.\nRain, then snow."))
+        self.assertFalse(instruction.check_following("Re-entry, not reentry."))
+        self.assertFalse(instruction.check_following("It's, not its."))
+        self.assertFalse(instruction.check_following("—, just a dash —"))
 
     TEST_WORDS_INCREMENT_TWO = """This has three. This sentence has 5 words. This sentence will have two more words."""
     TEST_WORDS_INCREMENT_THREE = """This has three. This sentence now has 6 words. This sentence has three more words, total is nine."""
