@@ -90,6 +90,9 @@ class InstructionsTest(parameterized.TestCase):
         instruction.build_description()
         with self.subTest('test with TEST_SENTENCE_TYPE_MESSAGE_1'):
             self.assertTrue(instruction.check_following(self.TEST_SENTENCE_TYPE_MESSAGE_1))
+        self.assertTrue(instruction.check_following('It rained. We waited. Ready? It stopped. We left. Why?'))
+        self.assertFalse(instruction.check_following('It is paraphrasing. Why?'))
+        self.assertFalse(instruction.check_following('Paraphrasing!'))
 
     TEST_SENT_BALANCE_MESSAGE_1 = """
         This is a declarative sentence. Is this a question? I am not sure!"""
@@ -100,6 +103,8 @@ class InstructionsTest(parameterized.TestCase):
         instruction.build_description()
         with self.subTest('test with TEST_SENT_BALANCE_MESSAGE_1'):
             self.assertTrue(instruction.check_following(self.TEST_SENT_BALANCE_MESSAGE_1))
+        self.assertFalse(instruction.check_following('The intrusion is younger. Why?'))
+        self.assertFalse(instruction.check_following('Cross-cutting relationships'))
 
     TEST_CONJ = """I don't like it but I will do it and I will do it well yet I will not like it."""
     def test_conj_count(self):
