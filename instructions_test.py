@@ -678,6 +678,51 @@ In "Animal Farm," Orwell uses the allegory of a farm taken over by animals to cr
         with self.subTest('test with TEST_THESIS_EM'):
             self.assertTrue(instruction.check_following(self.TEST_THESIS_EM))
 
+    @parameterized.named_parameters(
+        ('empty_em_thesis', '<em></em>\nA paragraph.', False),
+        ('whitespace_em_thesis', '<em>   \n\t </em>\nA paragraph.', False),
+        ('empty_i_thesis', '<i></i>\nA paragraph.', False),
+        ('whitespace_i_thesis', '<i>   </i>\nA paragraph.', False),
+        ('em_without_body', '<em>A thesis statement.</em>', False),
+        ('em_with_whitespace_only_body', '<em>A thesis statement.</em>   \n\t', False),
+        ('i_without_body', '<i>A thesis statement.</i>', False),
+        ('mismatched_i_open_em_close', '<i>A thesis statement.</em>\nA paragraph.', False),
+        ('mismatched_em_open_i_close', '<em>A thesis statement.</i>\nA paragraph.', False),
+        ('unclosed_em', '<em>A thesis statement.\nA paragraph.', False),
+        ('unclosed_i', '<i>A thesis statement.\nA paragraph.', False),
+        ('em_thesis_followed_by_later_i_tag',
+         '<em>Main thesis statement.</em>\nBody discussing <i>Animal Farm</i>', True),
+        ('i_thesis_followed_by_later_em_tag',
+         '<i>Main thesis statement.</i>\nBody with <em>emphasis</em>', True),
+    )
+    def test_thesis_html_tag_slicing_and_pairing(self, value, expected):
+        instruction = instructions.ItalicsThesisChecker('format:thesis')
+        instruction.build_description()
+        self.assertEqual(instruction.check_following(value), expected)
+
+    @parameterized.product(
+        evaluate=[
+            evaluation_lib.test_instruction_following_strict,
+            evaluation_lib.test_instruction_following_loose,
+        ],
+        response_and_expected=[
+            ('<em>Thesis statement.</em>\nSupporting paragraph.', True),
+            ('<em></em>\nSupporting paragraph.', False),
+            ('<em>Thesis statement.</em>', False),
+        ],
+    )
+    def test_thesis_evaluation_paths(self, evaluate, response_and_expected):
+        response, expected = response_and_expected
+        example = evaluation_lib.InputExample(
+            key=138,
+            instruction_id_list=['format:thesis'],
+            prompt='Each section must begin with a thesis statement in italics, use HTML to indicate the italics.',
+            kwargs=[{}],
+        )
+        result = evaluate(example, {example.prompt: response})
+        self.assertEqual(result.follow_instruction_list, [expected])
+        self.assertIs(result.follow_all_instructions, expected)
+
     TEST_SUBBULLET = """Some sentence.\n  * A bullet.\n     - A sub-bullet.\n     - Another sub-bullet."""
     TEST_SUBBULLET_FALSE = """Some sentence.\n  * A bullet.\n  * Another bullet.\n    - Only one bullet has a sub bullet.\n    -There are two."""
     def test_subbullet(self):
