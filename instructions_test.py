@@ -1199,6 +1199,69 @@ Zimbabwe"""
         with self.subTest('test with TEST_MISSING_SPECIAL'):
             self.assertFalse(instruction.check_following(self.TEST_MISSING_SPECIAL))
 
+    @staticmethod
+    def _build_special_csv(special_row_idx, bad_row_idx=None, bad_row_cols=4):
+        lines = ['ProductID,Category,Brand,Price,Stock']
+        for idx in range(1, 15):
+            brand = '"Pottery Barn, Inc."' if idx == special_row_idx else f'Brand{idx}'
+            row = [str(idx), 'Home', brand, '99.99', '150']
+            if idx == bad_row_idx:
+                if bad_row_cols < 5:
+                    row = row[:bad_row_cols]
+                else:
+                    row = row + ['extra'] * (bad_row_cols - 5)
+            lines.append(','.join(row))
+        return '\n'.join(lines)
+
+    @parameterized.named_parameters(
+        ('special_first_row_all_valid', 1, None, 5, True),
+        ('special_middle_row_all_valid', 7, None, 5, True),
+        ('special_last_row_all_valid', 14, None, 5, True),
+        ('special_first_row_later_row_too_few_cols', 1, 2, 4, False),
+        ('special_first_row_last_row_too_many_cols', 1, 14, 6, False),
+        ('special_middle_row_later_row_too_few_cols', 7, 10, 4, False),
+        ('special_middle_row_earlier_row_too_few_cols', 7, 3, 4, False),
+    )
+    def test_csv_special_character_validates_all_rows(
+        self, special_row_idx, bad_row_idx, bad_row_cols, expected
+    ):
+        instruction = instructions.SpecialCharacterCSVChecker(
+            'custom:csv_special_character'
+        )
+        instruction.build_description()
+        csv_text = self._build_special_csv(
+            special_row_idx, bad_row_idx=bad_row_idx, bad_row_cols=bad_row_cols
+        )
+        self.assertEqual(instruction.check_following(csv_text), expected)
+
+    @parameterized.product(
+        evaluate=[
+            evaluation_lib.test_instruction_following_strict,
+            evaluation_lib.test_instruction_following_loose,
+        ],
+        is_valid=[True, False],
+    )
+    def test_csv_special_character_evaluation_paths(self, evaluate, is_valid):
+        example = evaluation_lib.InputExample(
+            key=276,
+            instruction_id_list=['custom:csv_special_character'],
+            prompt=(
+                'Generate CSV data: The column names are ["ProductID", '
+                '"Category", "Brand", "Price", "Stock"], the data should be '
+                'comma delimited. Please generate 14 rows. Add one field which '
+                'contains a special character and enclose it in double quotes.'
+            ),
+            kwargs=[{}],
+        )
+        response = (
+            self._build_special_csv(1)
+            if is_valid
+            else self._build_special_csv(1, bad_row_idx=12, bad_row_cols=4)
+        )
+        result = evaluate(example, {example.prompt: response})
+        self.assertEqual(result.follow_instruction_list, [is_valid])
+        self.assertIs(result.follow_all_instructions, is_valid)
+
     TEST_CSV_QUOTES = """\"StudentID"\t "Subject"\t "Grade"\t "Semester"\t "Score"
 "StudentID"\t "Subject"\t "Grade"\t "Semester"\t "Score"
 "StudentID"\t "Subject"\t "Grade"\t "Semester"\t "Score"

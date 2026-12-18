@@ -1834,12 +1834,13 @@ class SpecialCharacterCSVChecker(Instruction):
 		data = list(reader)
 		if len(data) != 15:
 			return False
+		has_special_character = False
 		for row in data[1:]:
 			if len(row) != 5:
 				return False
 			if any(re.match(r'".*[^\d\w\s].*"', field) for field in row):
-				return True
-		return False
+				has_special_character = True
+		return has_special_character
 
 
 class QuotesCSVChecker(Instruction):
