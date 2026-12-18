@@ -1432,21 +1432,22 @@ class ItalicsThesisChecker(Instruction):
 	def check_following(self, value):
 		"""Checks if there is at least one line in italics as indicated
 		by HTML that is followed by unitalicized text."""
-		index = value.find('<i>')
-		if index == -1:
-			index = value.find('<em>')
-			if index == -1:
-				return False
-		value = value[index:]
-		end_thesis = value.find('</i>')
+		candidates = []
+		for open_tag, close_tag in (('<i>', '</i>'), ('<em>', '</em>')):
+			start = value.find(open_tag)
+			if start != -1:
+				candidates.append((start, open_tag, close_tag))
+		if not candidates:
+			return False
+		start, open_tag, close_tag = min(candidates, key=lambda item: item[0])
+		thesis_start = start + len(open_tag)
+		end_thesis = value.find(close_tag, thesis_start)
 		if end_thesis == -1:
-			end_thesis = value.find('</em>')
-			if end_thesis == -1:
-				return False
-		thesis = value[3:end_thesis]
+			return False
+		thesis = value[thesis_start:end_thesis]
 		if thesis.strip() == '':
 			return False
-		text = value[end_thesis + 4:]
+		text = value[end_thesis + len(close_tag):]
 		return text.strip() != ''
 
 
