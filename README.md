@@ -54,10 +54,22 @@ checker.check_following("I saw a cat and a dog today.")  # True
 `change_case:`, `punctuation:`) plus 58 IFBench OOD keys.
 
 ## How to run the evaluation
-You need two jsonl files, one the IFBench_test.jsonl file (in the data folder) and one your file with eval prompts and completions (see sample_output.jsonl as an example). Then run:
+From the repository root, score the bundled sample responses with the following command.
+
 ```bash
-uv run python -m run_eval --input_data=IFBench_test.jsonl --input_response_data=sample_output.jsonl --output_dir=eval
+uv run python -m run_eval --input_data=data/IFBench_test.jsonl --input_response_data=data/sample_output.jsonl --output_dir=eval
 ```
+
+This writes `eval/sample_output-eval_results_strict.jsonl` and
+`eval/sample_output-eval_results_loose.jsonl`, each with 300 rows. To score
+your own responses, replace `data/sample_output.jsonl` with a JSONL file
+containing one `prompt` and `response` pair per test prompt.
+
+**Strict scoring caveat.** For [key 105](https://github.com/allenai/IFBench/issues/42),
+`format:options` requires spaces between the words in either allowed answer,
+while `format:newline` requires each word on its own line. At most one of
+these two checks can pass on the original response. Loose scoring can use
+different versions of the response for each check.
 
 Note: In the paper we generally report the prompt-level loose accuracy of IFBench. When we generate for evaluation, we use a temperature of 0 and adjust the maximum generated tokens depending on the model type, i.e. for thinking models we allow to generate more tokens and we then process the output to extract the answer without the reasoning chains.
 
